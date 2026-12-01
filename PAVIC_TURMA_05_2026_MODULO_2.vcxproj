@@ -19,10 +19,13 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Aula_02_02.cpp" />
+    <ClCompile Include="Aula_03_02.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="image\Outputs\IMG.ppm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ppm_Images.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

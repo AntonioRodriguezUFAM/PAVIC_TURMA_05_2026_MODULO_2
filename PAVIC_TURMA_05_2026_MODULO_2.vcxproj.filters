@@ -15,11 +15,16 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Aula_02_02.cpp">
+    <ClCompile Include="Aula_03_02.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="image\Outputs\IMG.ppm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ppm_Images.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

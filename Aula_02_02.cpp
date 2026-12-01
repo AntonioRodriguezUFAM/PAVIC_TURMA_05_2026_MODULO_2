@@ -1,10 +1,17 @@
 
 #include <iostream>
 
+#include <string>
+
 
 #include <fstream>
 
+
+
+#include <chrono> // Timer
+
 using namespace std;
+using namespace std::chrono; // Timer
 
 
 
@@ -17,6 +24,9 @@ int main() {
 
 
 	string type = "", width = "", height = "", RGB = "";
+
+	/*int Width_int = stoi (width);
+	int height_int = stoi(height);*/
 
 	// Copy to Memory
 	image_1 >> type;
@@ -36,23 +46,42 @@ int main() {
 
 
 	string Red = "", Green = "", Blue = "";
+	//int Red_int = stoi (Red);
+
+
+	// Timer Start!!
+	auto start = high_resolution_clock::now(); // Start Timer
 
 	while (!image_1.eof()) {
+		
 
 		image_1 >> Red;
 		image_1 >> Green;
 		image_1 >> Blue;
 
-		//cout << Red << " " << Green << " " << Blue << endl;
+		//cout << Red << " " << Green << " " << Blue << endl;  
+		// 
+		//Filtro 
+		/*Red_int = Red_int + 10;
+		    
+		image << Red_int << " ";*/
 
 		image << Red << " ";
 		image << Green<< " ";
-		image << Blue << " ";
+		image << Blue << " ";  
 
-
+		
 
 
 	}
+
+	// Timer Stop!!
+	auto end = high_resolution_clock::now(); // End Timer
+
+	auto duration = duration_cast<milliseconds>(end - start);
+
+	//std::cout << " Image Size: " <<  << " ms" << std::endl;
+	std::cout << "Sequential Invert Color Time: " << duration.count() << " ms" << std::endl;
 	
 
 	
