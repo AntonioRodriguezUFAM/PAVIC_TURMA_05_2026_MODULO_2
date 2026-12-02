@@ -15,6 +15,7 @@ using namespace std::chrono; // Timer
 
 
 int main() {
+    vector <int> Histogram;
 
     std::cout << std::endl;
     std::cout << "----------------------------------------------------------------------" << std::endl;
@@ -59,10 +60,31 @@ int main() {
 
     std::cout << std::endl;
 
-    //std::cout << "----------------------  Run Parallel: Invert Color   ------------------" << std::endl;
-    //std::cout << std::endl;
-    //image.threadsInvertColors(); // Parallel Code
-    //std::cout << std::endl;
+
+    //// Histagram
+    //std::cout << "--------------------------Run Sequential:   Histagram     ----------------------" << std::endl;
+
+    //auto start_hist = high_resolution_clock::now();
+    //Histogram = image.Histogram();
+    //auto end_hist = high_resolution_clock::now();
+    //auto duration_hist = duration_cast<milliseconds>(end_hist - start_hist);
+
+    //std::cout << "Sequential Histogram Time: " << duration_hist.count() << " ms" << std::endl;
+
+    //// Example: Print frequency of intensity 0 and 255 for each channel
+    //int bins = image.max_color + 1;
+    //if (!Histogram.empty()) {
+    //    std::cout << "R[0]: " << Histogram[0] << ", R[max]: " << Histogram[bins - 1] << std::endl;
+    //    std::cout << "G[0]: " << Histogram[bins] << ", G[max]: " << Histogram[2 * bins - 1] << std::endl;
+    //    std::cout << "B[0]: " << Histogram[2 * bins] << ", B[max]: " << Histogram[3 * bins - 1] << std::endl;
+    //}
+
+
+
+    std::cout << "----------------------  Run Parallel: Invert Color   ------------------" << std::endl;
+    std::cout << std::endl;
+    image.threadsInvertColors(); // Parallel Code
+    std::cout << std::endl;
 
     auto start_2 = high_resolution_clock::now(); // Start Timer
     image.savePPM("image/Outputs/Invert_output01.ppm");

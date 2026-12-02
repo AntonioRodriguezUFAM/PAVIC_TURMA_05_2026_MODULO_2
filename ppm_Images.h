@@ -1,5 +1,5 @@
 
-#pragma
+#pragma once
 
 // PPM Image processing - MultiThreads - Impact Lab 2026
 
@@ -7,6 +7,12 @@
 #include <fstream>
 #include <vector>
 #include <thread>
+
+#include <chrono> // Timer
+
+using namespace std;
+using namespace std::chrono; // Timer
+
 
 
 
@@ -29,6 +35,14 @@ public:
         max_color = m;
         pixels.resize(width * height);
     }
+
+    //~Image() = default;
+
+    ~Image() {
+        pixels.clear();
+
+    }
+
 
     // Load PPM Images FILE >> MEMORY
     void loadPPM(const string& filename) {
@@ -81,11 +95,79 @@ public:
         //std::cout << "Sequential Invert Color Time: " << duration.count() << " ms" << std::endl;
     }
 
+    // Compute RGB Histogram (sequential processing)
+    // Layout: [0..max_color] = Red, [max_color+1..2*max_color+1] = Green, [2*max_color+2..3*max_color+2] = Blue
+    vector<int> Histogram() const {
+        if (pixels.empty() || max_color <= 0) {
+            return {};
+        }
+
+        const int bins = max_color + 1;
+        vector<int> hist(bins * 3, 0);
+
+        for (const auto& pixel : pixels) {
+            if (pixel.r >= 0 && pixel.r <= max_color) hist[pixel.r]++;
+            if (pixel.g >= 0 && pixel.g <= max_color) hist[bins + pixel.g]++;
+            if (pixel.b >= 0 && pixel.b <= max_color) hist[2 * bins + pixel.b]++;
+        }
+
+        return hist;
+    }
+
+    // Compute RGB Histogram (multithreaded processing)
+    vector<int> threadsHistogram() const {
+        if (pixels.empty() || max_color <= 0) {
+            return {};
+        }
+
+        const int bins = max_color + 1;
+        const int total_bins = bins * 3;
+        const int num_threads = thread::hardware_concurrency();
+
+        vector<thread> threads(num_threads);
+        vector<vector<int>> local_hists(num_threads, vector<int>(total_bins, 0));
+        int chunk_size = (static_cast<int>(pixels.size()) + num_threads - 1) / num_threads;
+
+        for (int i = 0; i < num_threads; ++i) {
+            threads[i] = thread([this, i, chunk_size, bins, &local_hists]() {
+                int start_idx = i * chunk_size;
+                int end_idx = min(start_idx + chunk_size, static_cast<int>(pixels.size()));
+                auto& local = local_hists[i];
+
+                for (int j = start_idx; j < end_idx; ++j) {
+                    const auto& p = pixels[j];
+                    if (p.r >= 0 && p.r <= max_color) local[p.r]++;
+                    if (p.g >= 0 && p.g <= max_color) local[bins + p.g]++;
+                    if (p.b >= 0 && p.b <= max_color) local[2 * bins + p.b]++;
+                }
+                });
+        }
+
+        for (auto& t : threads) {
+            if (t.joinable()) t.join();
+        }
+
+        // Merge thread-local histograms into final result
+        vector<int> hist(total_bins, 0);
+        for (int i = 0; i < num_threads; ++i) {
+            for (int b = 0; b < total_bins; ++b) {
+                hist[b] += local_hists[i][b];
+            }
+        }
+
+        return hist;
+    }
+
     // Invert colors (multithreaded processing)
     void threadsInvertColors() {
         const int num_threads = thread::hardware_concurrency();
+
+
         vector<thread> threads(num_threads);
+
+
         int chunk_size = (width * height + num_threads - 1) / num_threads; // Calculate chunk size
+
 
         auto start = high_resolution_clock::now(); // Start Timer
 
