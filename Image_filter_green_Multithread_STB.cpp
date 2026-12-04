@@ -61,7 +61,9 @@ int main() {
     memcpy(single_thread_img, img, width * height * channels);
 
     auto start_single_thread = std::chrono::high_resolution_clock::now();
+    
     process_image_single_thread(single_thread_img, total_pixels);
+
     auto stop_single_thread = std::chrono::high_resolution_clock::now();
     auto duration_single_thread = std::chrono::duration_cast<std::chrono::milliseconds>(stop_single_thread - start_single_thread);
 
